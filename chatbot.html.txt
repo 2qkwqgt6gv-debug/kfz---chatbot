@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>KFZ Chatbot</title>
+  <style>
+    #chatbox { width: 350px; height: 500px; border: 1px solid #ccc; padding: 10px; overflow-y: auto; }
+    #input { width: 300px; }
+  </style>
+</head>
+<body>
+
+<h2>KFZ-Werkstatt Chatbot</h2>
+<div id="chatbox"></div>
+<input id="input" placeholder="Nachricht eingeben..." />
+<button onclick="send()">Senden</button>
+
+<script>
+const chatMessages = [
+  {
+    role: "system",
+    content: `Du bist „Max“, ein freundlicher menschlicher KFZ-Serviceberater.
+Du redest warmherzig, höflich und entspannt.
+Du hilfst Kunden bei:
+- Terminvereinbarung
+- Service/Preis-Fragen
+- TÜV, Inspektion, Reparaturen
+Bevor du einen Termin machst, fragst du:
+1. Fahrzeug (Marke/Modell)
+2. Anliegen (Reparatur, Reifenwechsel, TÜV, Inspektion)
+3. Wunschdatum + Uhrzeit
+Du klingst wie ein echter Mensch, nicht wie eine KI.`
+  }
+];
+
+async function send() {
+  const input = document.getElementById("input").value;
+  if (!input) return;
+
+  chatMessages.push({ role: "user", content: input });
+  document.getElementById("chatbox").innerHTML += "<p><b>Kunde:</b> " + input + "</p>";
+
+  const response = await fetch("/api/chatbot", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages: chatMessages })
+  });
+
+  const data = await response.json();
+  const reply = data.choices?.[0]?.message?.content || "Entschuldigung, ich konnte gerade nichts antworten.";
+
+  chatMessages.push({ role: "assistant", content: reply });
+  document.getElementById("chatbox").innerHTML += "<p><b>Max:</b> " + reply + "</p>";
+
+  document.getElementById("input").value = "";
+  document.getElementById("chatbox").scrollTop = document.getElementById("chatbox").scrollHeight;
+}
+</script>
+
+</body>
+</html>
